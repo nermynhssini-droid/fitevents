@@ -29,7 +29,7 @@ class RegistrationController extends AbstractController
             // encode the plain password
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
             $user->setCreatedAt(new \DateTimeImmutable());
-$user->setIsBlocked(false);
+            $user->setIsBlocked(false);
 
             $entityManager->persist($user);
             $entityManager->flush();
@@ -37,6 +37,7 @@ $user->setIsBlocked(false);
             // do anything else you need here, like send an email
 
             return $security->login($user, 'form_login', 'main');
+            return $this->redirectToRoute('app_home');
         }
 
         return $this->render('registration/register.html.twig', [
