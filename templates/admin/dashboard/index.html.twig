@@ -3,6 +3,66 @@
 {% block title %}Dashboard Admin{% endblock %}
 
 {% block admin_content %}
-    <h1>Dashboard Admin</h1>
-    <p>Bienvenue, {{ app.user.firstName }} !</p>
+<h1 class="h3 mb-1">Dashboard</h1>
+<p class="text-muted mb-4">Bienvenue, {{ app.user.firstName }} !</p>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Événements</div>
+                <div class="display-6 fw-bold">{{ nbEvents }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Utilisateurs</div>
+                <div class="display-6 fw-bold">{{ nbUsers }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Comptes bloqués</div>
+                <div class="display-6 fw-bold">{{ nbBlocked }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Événements à venir</div>
+                <div class="display-6 fw-bold">{{ nbUpcoming }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6 col-lg-4">
+        <a href="{{ path('admin_event_index') }}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body text-center py-4">
+                    <div class="display-5">📅</div>
+                    <h5 class="mt-2 text-dark">Événements</h5>
+                    <p class="text-muted small mb-0">Créer, modifier, supprimer</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <a href="{{ path('admin_user_index') }}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body text-center py-4">
+                    <div class="display-5">👥</div>
+                    <h5 class="mt-2 text-dark">Utilisateurs</h5>
+                    <p class="text-muted small mb-0">Rôles, blocage, comptes</p>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
 {% endblock %}
