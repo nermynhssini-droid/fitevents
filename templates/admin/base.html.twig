@@ -9,7 +9,10 @@
             <li class="nav-item"><a class="nav-link" href="{{ path('admin_user_index') }}">Utilisateurs</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ path('admin_event_index') }}">Événements</a></li>
         </ul>
-        <a class="btn btn-outline-light btn-sm" href="{{ path('app_logout') }}">Déconnexion</a>
+       <div class="d-flex gap-2">
+    <a class="btn btn-light btn-sm" href="{{ path('app_home') }}">🏠 </a>
+    <a class="btn btn-outline-light btn-sm" href="{{ path('app_logout') }}">Déconnexion</a>
+</div>
     </div>
 </nav>
 
