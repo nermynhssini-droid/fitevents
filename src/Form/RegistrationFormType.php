@@ -25,13 +25,12 @@ class RegistrationFormType extends AbstractType
             ->add('email')
             ->add('phone', TextType::class, ['label' => 'Téléphone', 'required' => false])
             ->add('agreeTerms', CheckboxType::class, [
-                                'mapped' => false,
-                'constraints' => [
-                    new IsTrue(
-                        message: 'You should agree to our terms.',
-                    ),
-                ],
-            ])
+    'mapped' => false,
+    'label' => 'J\'accepte les conditions d\'utilisation',
+    'constraints' => [
+        new IsTrue(message: 'Vous devez accepter les conditions pour vous inscrire.'),
+    ],
+])
             ->add('plainPassword', PasswordType::class, [
                                 // instead of being set onto the object directly,
                 // this is read and encoded in the controller

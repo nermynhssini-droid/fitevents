@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Erreur {{ status_code }}{% endblock %}
+
+{% block body %}
+<div class="container text-center py-5">
+    <h1 class="display-1 fw-bold">{{ status_code }}</h1>
+    <p class="lead">
+        {% if status_code == 403 %}Accès refusé : vous n'avez pas le droit d'accéder à cette page.
+        {% elseif status_code == 404 %}Page introuvable.
+        {% else %}Une erreur est survenue.
+        {% endif %}
+    </p>
+    <a href="{{ path('app_home') }}" class="btn btn-primary">Retour à l'accueil</a>
+</div>
+{% endblock %}

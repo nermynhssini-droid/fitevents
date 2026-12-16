@@ -1,0 +1,21 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block admin_content %}
+<h1 class="h3 mb-3">{{ title }}</h1>
+
+{% if isSelf %}
+    <div class="alert alert-info">C'est votre compte : vous ne pouvez pas retirer votre rôle admin ni vous bloquer.</div>
+{% endif %}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+            {{ form_widget(form) }}
+            <button class="btn btn-primary mt-3">Enregistrer</button>
+            <a href="{{ path('admin_user_index') }}" class="btn btn-secondary mt-3">Annuler</a>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

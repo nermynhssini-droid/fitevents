@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ event.title }} - FitEvents{% endblock %}
+
+{% block body %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('app_home') }}">Fit<span class="text-primary">Events</span></a>
+        <div class="ms-auto">
+            {% if app.user %}
+                <span class="text-light me-2">Bonjour {{ app.user.firstName }}</span>
+                <a href="{{ path('app_logout') }}" class="btn btn-outline-light btn-sm">Déconnexion</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-sm">Connexion</a>
+                <a href="{{ path('app_register') }}" class="btn btn-primary btn-sm">Inscription</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <a href="{{ path('app_home') }}" class="btn btn-link px-0 mb-3">← Retour aux événements</a>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            {% if event.image %}
+                <img src="{{ asset('uploads/events/' ~ event.image) }}" alt="{{ event.title }}"
+                     class="img-fluid rounded-4 shadow w-100" style="max-height:450px;object-fit:cover">
+            {% else %}
+                <div class="rounded-4 shadow" style="height:350px;background:linear-gradient(135deg,#212529,#0d6efd)"></div>
+            {% endif %}
+
+            <h2 class="h4 mt-4">Description</h2>
+            <p class="text-muted" style="white-space:pre-line">{{ event.description }}</p>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h1 class="h3 fw-bold">{{ event.title }}</h1>
+                    <p class="display-6 text-primary fw-bold my-3">
+                        {{ event.price > 0 ? event.price ~ ' TND' : 'Gratuit' }}
+                    </p>
+
+                    <ul class="list-unstyled mb-4">
+                        <li class="mb-2">📅 <strong>Début :</strong> {{ event.startDate|date('d/m/Y à H:i') }}</li>
+                        <li class="mb-2">🏁 <strong>Fin :</strong> {{ event.endDate|date('d/m/Y à H:i') }}</li>
+                        <li class="mb-2">
+                            🎟️ <strong>Places :</strong>
+                            {% if event.nbPlaces > 0 %}
+                                <span class="badge bg-success">{{ event.nbPlaces }} disponibles</span>
+                            {% else %}
+                                <span class="badge bg-danger">Complet</span>
+                            {% endif %}
+                        </li>
+                    </ul>
+
+                    {# Le bouton Réserver sera branché par le Membre 3 (module Réservation) #}
+                    <button class="btn btn-primary btn-lg w-100" disabled>Réserver (bientôt)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
