@@ -13,6 +13,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\File;
+use Symfony\Component\Validator\Constraints\All;
 
 class EventType extends AbstractType
 {
@@ -29,18 +30,20 @@ class EventType extends AbstractType
             ])
             ->add('price', MoneyType::class, ['label' => 'Prix', 'currency' => 'TND'])
             ->add('nbPlaces', IntegerType::class, ['label' => 'Nombre de places'])
-            ->add('imageFile', FileType::class, [
-                'label' => 'Image (JPG, PNG, WEBP, 2 Mo max)',
-                'mapped' => false,
-                'required' => false,
-                'constraints' => [
-                    new File(
-                        maxSize: '2M',
-                        mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
-                        mimeTypesMessage: 'Format invalide (JPG, PNG ou WEBP uniquement).',
-                    ),
-                ],
-            ]);
+           ->add('capacity', IntegerType::class, ['label' => 'Capacité totale'])
+->add('imageFiles', FileType::class, [
+    'label' => 'Images (JPG, PNG, WEBP, 2 Mo max chacune)',
+    'mapped' => false,
+    'required' => false,
+    'multiple' => true,
+    'constraints' => [
+        new All([new File(
+            maxSize: '2M',
+            mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+            mimeTypesMessage: 'Format invalide (JPG, PNG ou WEBP).',
+        )]),
+    ],
+]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

@@ -37,17 +37,24 @@ class Event
     #[Assert\NotNull(message: 'Le prix est obligatoire.')]
     #[Assert\PositiveOrZero(message: 'Le prix ne peut pas être négatif.')]
     private ?float $price = null;
+#[ORM\Column]
+#[Assert\NotNull(message: 'Le nombre de places libres est obligatoire.')]
+#[Assert\PositiveOrZero(message: 'Les places libres ne peuvent pas être négatives.')]
+#[Assert\LessThanOrEqual(propertyPath: 'capacity', message: 'Les places libres ne peuvent pas dépasser la capacité.')]
+private ?int $nbPlaces = null;
 
-    #[ORM\Column]
-    #[Assert\NotNull(message: 'Le nombre de places est obligatoire.')]
-    #[Assert\Positive(message: 'Le nombre de places doit être supérieur à 0.')]
-    private ?int $nbPlaces = null;
+#[ORM\Column(type: Types::JSON)]
+private array $images = [];
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $image = null;
+#[ORM\Column]
+private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column]
-    private ?\DateTimeImmutable $createdAt = null;
+#[ORM\Column(nullable: true)]
+#[Assert\NotNull(message: 'La capacité est obligatoire.')]
+#[Assert\Positive(message: 'La capacité doit être supérieure à 0.')]
+private ?int $capacity = null;
+
+    
 
     public function getId(): ?int
     {
@@ -126,17 +133,36 @@ class Event
         return $this;
     }
 
-    public function getImage(): ?string
-    {
-        return $this->image;
-    }
+public function getImages(): array
+{
+    return $this->images;
+}
 
-    public function setImage(?string $image): static
-    {
-        $this->image = $image;
+public function setImages(array $images): static
+{
+    $this->images = $images;
 
-        return $this;
-    }
+    return $this;
+}
+
+public function addImage(string $name): static
+{
+    $this->images[] = $name;
+
+    return $this;
+}
+
+public function removeImage(string $name): static
+{
+    $this->images = array_values(array_filter($this->images, fn ($i) => $i !== $name));
+
+    return $this;
+}
+
+public function getMainImage(): ?string
+{
+    return $this->images[0] ?? null;
+}
 
     public function getCreatedAt(): ?\DateTimeImmutable
     {
@@ -146,6 +172,18 @@ class Event
     public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
+
+        return $this;
+    }
+
+    public function getCapacity(): ?int
+    {
+        return $this->capacity;
+    }
+
+    public function setCapacity(?int $capacity): static
+    {
+        $this->capacity = $capacity;
 
         return $this;
     }

@@ -10,14 +10,33 @@
         {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
             {{ form_widget(form) }}
 
-            {% if event.image %}
-                <p class="mt-2">Image actuelle :<br>
-                <img src="{{ asset('uploads/events/' ~ event.image) }}" alt="" style="height:100px"></p>
-            {% endif %}
+{% if event.images|length > 0 %}
+    <p class="mt-3 mb-1">Images actuelles :</p>
+    <div class="d-flex flex-wrap gap-3">
+        {% for img in event.images %}
+            <div class="position-relative">
+                <img src="{{ asset('uploads/events/' ~ img) }}" alt="" style="height:90px" class="rounded border">
+                <button type="submit" form="rm-img-{{ loop.index0 }}"
+                        class="btn btn-danger btn-sm position-absolute top-0 end-0 py-0 px-1"
+                        title="Supprimer cette image"
+                        onclick="return confirm('Supprimer cette image ?');">✕</button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
 
             <button class="btn btn-primary mt-3">Enregistrer</button>
             <a href="{{ path('admin_event_index') }}" class="btn btn-secondary mt-3">Annuler</a>
         {{ form_end(form) }}
+        {% if event.id %}
+    {% for img in event.images %}
+        <form id="rm-img-{{ loop.index0 }}" method="post"
+              action="{{ path('admin_event_remove_image', {id: event.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('rmimg' ~ event.id) }}">
+            <input type="hidden" name="image" value="{{ img }}">
+        </form>
+    {% endfor %}
+{% endif %}
     </div>
 </div>
 {% endblock %}

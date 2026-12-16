@@ -76,6 +76,7 @@ class EventFixtures extends Fixture implements FixtureGroupInterface
             $event->setEndDate($start->modify('+' . $data['hours'] . ' hours'));
             $event->setPrice($data['price']);
             $event->setNbPlaces($data['places']);
+            $event->setCapacity($data['places']);
             $event->setCreatedAt(new \DateTimeImmutable());
             // pas d'image : l'accueil affiche un dégradé à la place
 

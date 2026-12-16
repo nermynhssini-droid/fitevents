@@ -68,8 +68,8 @@
                             <span class="badge bg-primary fs-6 event-price">
                                 {{ event.price > 0 ? event.price ~ ' TND' : 'Gratuit' }}
                             </span>
-                            {% if event.image %}
-                                <img src="{{ asset('uploads/events/' ~ event.image) }}" class="card-img-top event-img" alt="{{ event.title }}">
+                            {% if event.mainImage %}
+                                <img src="{{ asset('uploads/events/' ~ event.mainImage) }}" class="card-img-top event-img" alt="{{ event.title }}">
                             {% else %}
                                 <div class="event-placeholder"></div>
                             {% endif %}

@@ -17,8 +17,8 @@
     {% for event in events %}
         <tr>
             <td>
-                {% if event.image %}
-                    <img src="{{ asset('uploads/events/' ~ event.image) }}" alt="" style="height:50px">
+                {% if event.mainImage %}
+                    <img src="{{ asset('uploads/events/' ~ event.mainImage) }}" alt="" style="height:50px">
                 {% endif %}
             </td>
             <td>{{ event.title }}</td>

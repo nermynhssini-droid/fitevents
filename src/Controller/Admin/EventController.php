@@ -36,6 +36,9 @@ final class EventController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $event->setCreatedAt(new \DateTimeImmutable());
             $this->handleUpload($form, $event, $slugger);
+            if ($event->getNbPlaces() === null) {
+    $event->setNbPlaces($event->getCapacity());
+}
             $em->persist($event);
             $em->flush();
             $this->addFlash('success', 'Événement créé.');
@@ -68,12 +71,28 @@ final class EventController extends AbstractController
     }
 
     #[Route('/{id}/delete', name: 'admin_event_delete', methods: ['POST'])]
+    #[Route('/{id}/image/remove', name: 'admin_event_remove_image', methods: ['POST'])]
+public function removeImage(Event $event, Request $request, EntityManagerInterface $em): Response
+{
+    $image = $request->getPayload()->getString('image');
+
+    if ($this->isCsrfTokenValid('rmimg' . $event->getId(), $request->getPayload()->getString('_token'))
+        && in_array($image, $event->getImages(), true)
+    ) {
+        $event->removeImage($image);
+        $em->flush();
+        @unlink($this->getParameter('events_directory') . '/' . $image);
+        $this->addFlash('success', 'Image supprimée.');
+    }
+
+    return $this->redirectToRoute('admin_event_edit', ['id' => $event->getId()]);
+}
     public function delete(Event $event, Request $request, EntityManagerInterface $em): Response
     {
         if ($this->isCsrfTokenValid('delete' . $event->getId(), $request->getPayload()->getString('_token'))) {
-            if ($event->getImage()) {
-                @unlink($this->getParameter('events_directory') . '/' . $event->getImage());
-            }
+            foreach ($event->getImages() as $img) {
+    @unlink($this->getParameter('events_directory') . '/' . $img);
+}
             $em->remove($event);
             $em->flush();
             $this->addFlash('success', 'Événement supprimé.');
@@ -82,20 +101,14 @@ final class EventController extends AbstractController
         return $this->redirectToRoute('admin_event_index');
     }
 
-    private function handleUpload(FormInterface $form, Event $event, SluggerInterface $slugger): void
-    {
-        $file = $form->get('imageFile')->getData();
-        if (!$file) {
-            return;
-        }
-
+   private function handleUpload(FormInterface $form, Event $event, SluggerInterface $slugger): void
+{
+    $files = $form->get('imageFiles')->getData() ?? [];
+    foreach ($files as $file) {
         $name = $slugger->slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME))
             . '-' . uniqid() . '.' . $file->guessExtension();
         $file->move($this->getParameter('events_directory'), $name);
-
-        if ($event->getImage()) {
-            @unlink($this->getParameter('events_directory') . '/' . $event->getImage());
-        }
-        $event->setImage($name);
+        $event->addImage($name);
     }
+}
 }
