@@ -1,0 +1,105 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam dpi 150
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #343a40
+skinparam linetype ortho
+hide empty members
+
+title Diagramme de classes - FitEvents
+
+class User {
+  - id : int
+  - email : string
+  - roles : array
+  - password : string
+  - firstName : string
+  - lastName : string
+  - phone : string
+  - createdAt : DateTimeImmutable
+  - isBlocked : bool
+  --
+  + getUserIdentifier() : string
+  + getRoles() : array
+  + isBlocked() : bool
+}
+
+class Event {
+  - id : int
+  - title : string
+  - description : text
+  - startDate : DateTimeImmutable
+  - endDate : DateTimeImmutable
+  - price : float
+  - nbPlaces : int
+  - image : string
+  - createdAt : DateTimeImmutable
+}
+
+class Category {
+  - id : int
+  - name : string
+  - description : text
+  - icon : string
+}
+
+class Location {
+  - id : int
+  - name : string
+  - address : string
+  - city : string
+  - capacity : int
+}
+
+class Coach {
+  - id : int
+  - firstName : string
+  - lastName : string
+  - speciality : string
+  - bio : text
+  - photo : string
+}
+
+class Reservation {
+  - id : int
+  - nbPlaces : int
+  - status : string
+  - reservedAt : DateTimeImmutable
+  - total : float
+}
+
+class Payment {
+  - id : int
+  - amount : float
+  - method : string
+  - status : string
+  - paidAt : DateTimeImmutable
+}
+
+class Review {
+  - id : int
+  - rating : int
+  - comment : text
+  - createdAt : DateTimeImmutable
+}
+
+class Promotion {
+  - id : int
+  - code : string
+  - percentage : int
+  - expiresAt : DateTimeImmutable
+  - active : bool
+}
+
+Category "1" -- "0..*" Event : classe
+Location "1" -- "0..*" Event : accueille
+Coach "1" -- "0..*" Event : encadre
+
+User "1" -- "0..*" Reservation : effectue
+Event "1" -- "0..*" Reservation : concerne
+Reservation "1" -- "0..1" Payment : réglée par
+Promotion "0..1" -- "0..*" Reservation : s'applique à
+
+User "1" -- "0..*" Review : rédige
+Event "1" -- "0..*" Review : reçoit
+@enduml
