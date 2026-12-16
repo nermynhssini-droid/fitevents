@@ -23,6 +23,7 @@ class EventFixtures extends Fixture implements FixtureGroupInterface
                 'hours' => 6,
                 'price' => 60,
                 'places' => 500,
+                'image' => 'marathon.jpg',      
             ],
             [
                 'title' => 'Yoga au lever du soleil à Sidi Bou Saïd',
@@ -31,6 +32,7 @@ class EventFixtures extends Fixture implements FixtureGroupInterface
                 'hours' => 2,
                 'price' => 25,
                 'places' => 30,
+                'image' => 'yoga.jpg',      
             ],
             [
                 'title' => 'Bootcamp Beach Workout La Marsa',
@@ -39,6 +41,7 @@ class EventFixtures extends Fixture implements FixtureGroupInterface
                 'hours' => 2,
                 'price' => 35,
                 'places' => 40,
+                'image' => 'bootcamp.jpg',      
             ],
             [
                 'title' => 'Atelier Nutrition et Performance',
@@ -47,6 +50,7 @@ class EventFixtures extends Fixture implements FixtureGroupInterface
                 'hours' => 3,
                 'price' => 20,
                 'places' => 25,
+                'image' => 'nutrition.jpg',      
             ],
             [
                 'title' => 'Tunis CrossFit Challenge',
@@ -55,6 +59,7 @@ class EventFixtures extends Fixture implements FixtureGroupInterface
                 'hours' => 9,
                 'price' => 80,
                 'places' => 60,
+                'image' => 'crossfit.jpg',      
             ],
             [
                 'title' => 'Journée portes ouvertes Fitness',
@@ -63,6 +68,7 @@ class EventFixtures extends Fixture implements FixtureGroupInterface
                 'hours' => 7,
                 'price' => 0,
                 'places' => 100,
+                'image' => 'portes-ouvertes.jpg',      
             ],
         ];
 
@@ -79,6 +85,18 @@ class EventFixtures extends Fixture implements FixtureGroupInterface
             $event->setCapacity($data['places']);
             $event->setCreatedAt(new \DateTimeImmutable());
             // pas d'image : l'accueil affiche un dégradé à la place
+            $uploadDir = __DIR__ . '/../../public/uploads/events/';
+$sourceDir = __DIR__ . '/../../assets/fixtures/events/';
+
+if (!is_dir($uploadDir)) {
+    mkdir($uploadDir, 0775, true);
+}
+
+$source = $sourceDir . $data['image'];
+if (is_file($source)) {
+    copy($source, $uploadDir . $data['image']);
+    $event->setImages([$data['image']]);
+}
 
             $manager->persist($event);
         }

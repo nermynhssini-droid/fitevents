@@ -25,14 +25,14 @@
             <td>{{ event.startDate|date('d/m/Y H:i') }}</td>
             <td>{{ event.price }} TND</td>
             <td>{{ event.nbPlaces }}</td>
-            <td>
-                <a href="{{ path('admin_event_edit', {id: event.id}) }}" class="btn btn-sm btn-warning">Modifier</a>
-                <form method="post" action="{{ path('admin_event_delete', {id: event.id}) }}"
-                      class="d-inline" onsubmit="return confirm('Supprimer cet événement ?');">
-                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ event.id) }}">
-                    <button class="btn btn-sm btn-danger">Supprimer</button>
-                </form>
-            </td>
+<td>
+    <a href="{{ path('admin_event_edit', {id: event.id}) }}" class="btn btn-sm btn-warning">Modifier</a>
+    <form method="post" action="{{ path('admin_event_delete', {id: event.id}) }}"
+          class="d-inline" onsubmit="return confirm('Supprimer cet événement ?');">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ event.id) }}">
+        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+    </form>
+</td>
         </tr>
     {% else %}
         <tr><td colspan="6" class="text-center text-muted">Aucun événement.</td></tr>

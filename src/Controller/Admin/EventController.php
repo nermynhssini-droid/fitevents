@@ -70,29 +70,30 @@ final class EventController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/delete', name: 'admin_event_delete', methods: ['POST'])]
-    #[Route('/{id}/image/remove', name: 'admin_event_remove_image', methods: ['POST'])]
-public function removeImage(Event $event, Request $request, EntityManagerInterface $em): Response
-{
-    $image = $request->getPayload()->getString('image');
+        #[Route('/{id}/image/remove', name: 'admin_event_remove_image', methods: ['POST'])]
+    public function removeImage(Event $event, Request $request, EntityManagerInterface $em): Response
+    {
+        $image = $request->getPayload()->getString('image');
 
-    if ($this->isCsrfTokenValid('rmimg' . $event->getId(), $request->getPayload()->getString('_token'))
-        && in_array($image, $event->getImages(), true)
-    ) {
-        $event->removeImage($image);
-        $em->flush();
-        @unlink($this->getParameter('events_directory') . '/' . $image);
-        $this->addFlash('success', 'Image supprimée.');
+        if ($this->isCsrfTokenValid('rmimg' . $event->getId(), $request->getPayload()->getString('_token'))
+            && in_array($image, $event->getImages(), true)
+        ) {
+            $event->removeImage($image);
+            $em->flush();
+            @unlink($this->getParameter('events_directory') . '/' . $image);
+            $this->addFlash('success', 'Image supprimée.');
+        }
+
+        return $this->redirectToRoute('admin_event_edit', ['id' => $event->getId()]);
     }
 
-    return $this->redirectToRoute('admin_event_edit', ['id' => $event->getId()]);
-}
+    #[Route('/{id}/delete', name: 'admin_event_delete', methods: ['POST'])]
     public function delete(Event $event, Request $request, EntityManagerInterface $em): Response
     {
         if ($this->isCsrfTokenValid('delete' . $event->getId(), $request->getPayload()->getString('_token'))) {
             foreach ($event->getImages() as $img) {
-    @unlink($this->getParameter('events_directory') . '/' . $img);
-}
+                @unlink($this->getParameter('events_directory') . '/' . $img);
+            }
             $em->remove($event);
             $em->flush();
             $this->addFlash('success', 'Événement supprimé.');
