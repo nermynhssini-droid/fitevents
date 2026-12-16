@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte - FitEvents{% endblock %}
+
+{% block body %}
+{% include '_navbar.html.twig' %}
+
+<div class="container py-5">
+    <h1 class="h3 mb-4">Mon compte</h1>
+
+    {% for type in ['success', 'danger'] %}
+        {% for message in app.flashes(type) %}
+            <div class="alert alert-{{ type }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Mes informations</h2>
+                    {{ form_start(profileForm, {'attr': {'novalidate': 'novalidate'}}) }}
+                        {{ form_widget(profileForm) }}
+                        <button class="btn btn-primary mt-3">Enregistrer</button>
+                    {{ form_end(profileForm) }}
+                    <p class="text-muted small mt-3 mb-0">Inscrit le {{ app.user.createdAt|date('d/m/Y') }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Changer le mot de passe</h2>
+                    {{ form_start(passwordForm, {'attr': {'novalidate': 'novalidate'}}) }}
+                        {{ form_widget(passwordForm) }}
+                        <button class="btn btn-warning mt-3">Modifier le mot de passe</button>
+                    {{ form_end(passwordForm) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include '_footer.html.twig' %}
+{% endblock %}

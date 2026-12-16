@@ -3,20 +3,7 @@
 {% block title %}{{ event.title }} - FitEvents{% endblock %}
 
 {% block body %}
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand" href="{{ path('app_home') }}">Fit<span class="text-primary">Events</span></a>
-        <div class="ms-auto">
-            {% if app.user %}
-                <span class="text-light me-2">Bonjour {{ app.user.firstName }}</span>
-                <a href="{{ path('app_logout') }}" class="btn btn-outline-light btn-sm">Déconnexion</a>
-            {% else %}
-                <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-sm">Connexion</a>
-                <a href="{{ path('app_register') }}" class="btn btn-primary btn-sm">Inscription</a>
-            {% endif %}
-        </div>
-    </div>
-</nav>
+{% include '_navbar.html.twig' %}
 
 <div class="container py-5">
     <a href="{{ path('app_home') }}" class="btn btn-link px-0 mb-3">← Retour aux événements</a>
