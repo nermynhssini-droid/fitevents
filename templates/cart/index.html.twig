@@ -51,7 +51,7 @@
                 <input type="hidden" name="_token" value="{{ csrf_token('cart_clear') }}">
                 <button class="btn btn-outline-danger">Vider le panier</button>
             </form>
-            {# Le bouton "Passer au paiement" sera ajouté à l'étape suivante #}
+            <a href="{{ path('app_checkout') }}" class="btn btn-success">Passer au paiement</a>
         </div>
     {% else %}
         <p class="text-muted">Votre panier est vide.</p>

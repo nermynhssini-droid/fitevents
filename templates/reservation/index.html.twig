@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations - FitEvents{% endblock %}
+
+{% block body %}
+{% include '_navbar.html.twig' %}
+
+<div class="container py-5">
+    <h1 class="h3 mb-4">Mes réservations</h1>
+
+    {% for type in ['success', 'danger'] %}
+        {% for message in app.flashes(type) %}
+            <div class="alert alert-{{ type }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    {% if reservations|length > 0 %}
+        <div class="table-responsive">
+        <table class="table align-middle bg-white shadow-sm">
+            <thead>
+                <tr><th>Événement</th><th>Date</th><th>Places</th><th>Total</th><th>Statut</th><th>Réservé le</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for r in reservations %}
+                <tr>
+                    <td><a href="{{ path('app_event_show', {id: r.event.id}) }}">{{ r.event.title }}</a></td>
+                    <td>{{ r.event.startDate|date('d/m/Y H:i') }}</td>
+                    <td>{{ r.nbPlaces }}</td>
+                    <td>{{ r.total > 0 ? r.total ~ ' TND' : 'Gratuit' }}</td>
+                    <td><span class="badge bg-{{ r.status.badge }}">{{ r.status.label }}</span></td>
+                    <td>{{ r.createdAt|date('d/m/Y') }}</td>
+                    <td>
+                        {% if r.status.value == 'confirmed' and r.event.startDate > date() %}
+                            <form method="post" action="{{ path('app_reservation_cancel', {id: r.id}) }}"
+                                  onsubmit="return confirm('Annuler cette réservation ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ r.id) }}">
+                                <button class="btn btn-sm btn-outline-danger">Annuler</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    {% else %}
+        <p class="text-muted">Vous n'avez pas encore de réservation.</p>
+        <a href="{{ path('app_home') }}" class="btn btn-primary">Voir les événements</a>
+    {% endif %}
+</div>
+
+{% include '_footer.html.twig' %}
+{% endblock %}

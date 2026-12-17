@@ -1,19 +1,39 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
-        <a class="navbar-brand" href="{{ path('app_home') }}">Fit<span class="text-primary">Events</span></a>
-        <div class="ms-auto d-flex align-items-center gap-2">
-            {% if app.user %}
-                
-                <a href="{{ path('app_account') }}" class="text-light text-decoration-none me-2">👤 {{ app.user.firstName }}</a>
-                <a href="{{ path('app_cart') }}" class="btn btn-outline-light btn-sm">🛒 Panier</a>
-                {% if is_granted('ROLE_ADMIN') %}
-                    <a href="{{ path('admin_dashboard') }}" class="btn btn-outline-light btn-sm">Admin</a>
+        <a class="navbar-brand fw-bold" href="{{ path('app_home') }}">Fit<span class="text-primary">Events</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{{ path('app_home') }}">Événements</a></li>
+                {# Chaque membre ajoute ici UNE ligne : Catégories, Coachs... #}
+            </ul>
+
+            <div class="d-flex align-items-center gap-2">
+                {% if app.user %}
+                    <a href="{{ path('app_cart') }}" class="btn btn-outline-light btn-sm">🛒 Panier</a>
+                    <div class="dropdown">
+                        <button class="btn btn-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                            👤 {{ app.user.firstName }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ path('app_account') }}">Mon compte</a></li>
+                            <li><a class="dropdown-item" href="{{ path('app_reservations') }}">Mes réservations</a></li>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ path('admin_dashboard') }}">Espace admin</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ path('app_logout') }}">Déconnexion</a></li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-sm">Connexion</a>
+                    <a href="{{ path('app_register') }}" class="btn btn-primary btn-sm">Inscription</a>
                 {% endif %}
-                <a href="{{ path('app_logout') }}" class="btn btn-outline-light btn-sm">Déconnexion</a>
-            {% else %}
-                <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-sm">Connexion</a>
-                <a href="{{ path('app_register') }}" class="btn btn-primary btn-sm">Inscription</a>
-            {% endif %}
+            </div>
         </div>
     </div>
 </nav>
