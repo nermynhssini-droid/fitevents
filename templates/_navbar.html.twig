@@ -3,7 +3,9 @@
         <a class="navbar-brand" href="{{ path('app_home') }}">Fit<span class="text-primary">Events</span></a>
         <div class="ms-auto d-flex align-items-center gap-2">
             {% if app.user %}
+                
                 <a href="{{ path('app_account') }}" class="text-light text-decoration-none me-2">👤 {{ app.user.firstName }}</a>
+                <a href="{{ path('app_cart') }}" class="btn btn-outline-light btn-sm">🛒 Panier</a>
                 {% if is_granted('ROLE_ADMIN') %}
                     <a href="{{ path('admin_dashboard') }}" class="btn btn-outline-light btn-sm">Admin</a>
                 {% endif %}
