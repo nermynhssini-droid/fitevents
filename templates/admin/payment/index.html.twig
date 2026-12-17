@@ -1,0 +1,33 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Paiements{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Paiements</h1>
+    <a href="{{ path('admin_reservation_index') }}" class="btn btn-outline-secondary">Voir les réservations</a>
+</div>
+
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+        <tr><th>#</th><th>Réservation</th><th>Client</th><th>Montant</th><th>Méthode</th><th>Statut</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+    {% for p in payments %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>#{{ p.reservation.id }} : {{ p.reservation.event.title }}</td>
+            <td>{{ p.reservation.user.email }}</td>
+            <td>{{ p.amount }} TND</td>
+            <td>{{ p.method }}</td>
+            <td><span class="badge bg-{{ p.status.value == 'paid' ? 'success' : (p.status.value == 'refunded' ? 'secondary' : 'danger') }}">{{ p.status.label }}</span></td>
+            <td>{{ p.paidAt|date('d/m/Y H:i') }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="7" class="text-center text-muted">Aucun paiement.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

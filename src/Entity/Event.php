@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\EventRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -53,6 +55,17 @@ private ?\DateTimeImmutable $createdAt = null;
 #[Assert\NotNull(message: 'La capacité est obligatoire.')]
 #[Assert\Positive(message: 'La capacité doit être supérieure à 0.')]
 private ?int $capacity = null;
+
+/**
+ * @var Collection<int, Reservation>
+ */
+#[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'event')]
+private Collection $reservations;
+
+public function __construct()
+{
+    $this->reservations = new ArrayCollection();
+}
 
     
 
@@ -184,6 +197,36 @@ public function getMainImage(): ?string
     public function setCapacity(?int $capacity): static
     {
         $this->capacity = $capacity;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Reservation>
+     */
+    public function getReservations(): Collection
+    {
+        return $this->reservations;
+    }
+
+    public function addReservation(Reservation $reservation): static
+    {
+        if (!$this->reservations->contains($reservation)) {
+            $this->reservations->add($reservation);
+            $reservation->setEvent($this);
+        }
+
+        return $this;
+    }
+
+    public function removeReservation(Reservation $reservation): static
+    {
+        if ($this->reservations->removeElement($reservation)) {
+            // set the owning side to null (unless already changed)
+            if ($reservation->getEvent() === $this) {
+                $reservation->setEvent(null);
+            }
+        }
 
         return $this;
     }

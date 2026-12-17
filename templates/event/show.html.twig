@@ -72,7 +72,22 @@
                     </ul>
 
                     {# Le bouton Réserver sera branché par le Membre 3 (module Réservation) #}
-                    <button class="btn btn-primary btn-lg w-100" disabled>Réserver (bientôt)</button>
+                    {% if event.nbPlaces > 0 and event.startDate > date() %}
+    {% if app.user %}
+        <form method="post" action="{{ path('app_cart_add', {id: event.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('cart_add' ~ event.id) }}">
+            <div class="input-group mb-3">
+                <span class="input-group-text">Places</span>
+                <input type="number" name="qty" value="1" min="1" max="{{ event.nbPlaces }}" class="form-control">
+            </div>
+            <button class="btn btn-primary btn-lg w-100">Ajouter au panier</button>
+        </form>
+    {% else %}
+        <a href="{{ path('app_login') }}" class="btn btn-primary btn-lg w-100">Connectez-vous pour réserver</a>
+    {% endif %}
+{% else %}
+    <button class="btn btn-secondary btn-lg w-100" disabled>Indisponible</button>
+{% endif %}
                 </div>
             </div>
         </div>

@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon panier - FitEvents{% endblock %}
+
+{% block body %}
+{% include '_navbar.html.twig' %}
+
+<div class="container py-5">
+    <h1 class="h3 mb-4">Mon panier</h1>
+
+    {% for type in ['success', 'danger'] %}
+        {% for message in app.flashes(type) %}
+            <div class="alert alert-{{ type }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    {% if items|length > 0 %}
+        <div class="table-responsive">
+        <table class="table align-middle bg-white shadow-sm">
+            <thead>
+                <tr><th>Événement</th><th>Prix</th><th>Places</th><th>Sous-total</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for item in items %}
+                <tr>
+                    <td>
+                        <a href="{{ path('app_event_show', {id: item.event.id}) }}">{{ item.event.title }}</a><br>
+                        <small class="text-muted">{{ item.event.startDate|date('d/m/Y H:i') }}</small>
+                    </td>
+                    <td>{{ item.event.price > 0 ? item.event.price ~ ' TND' : 'Gratuit' }}</td>
+                    <td>{{ item.qty }}</td>
+                    <td>{{ item.subtotal }} TND</td>
+                    <td>
+                        <form method="post" action="{{ path('app_cart_remove', {id: item.event.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('cart_remove' ~ item.event.id) }}">
+                            <button class="btn btn-sm btn-outline-danger">Retirer</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr><th colspan="3" class="text-end">Total</th><th colspan="2">{{ total }} TND</th></tr>
+            </tfoot>
+        </table>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">Continuer mes achats</a>
+            <form method="post" action="{{ path('app_cart_clear') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('cart_clear') }}">
+                <button class="btn btn-outline-danger">Vider le panier</button>
+            </form>
+            <a href="{{ path('app_checkout') }}" class="btn btn-success">Passer au paiement</a>
+        </div>
+    {% else %}
+        <p class="text-muted">Votre panier est vide.</p>
+        <a href="{{ path('app_home') }}" class="btn btn-primary">Voir les événements</a>
+    {% endif %}
+</div>
+
+{% include '_footer.html.twig' %}
+{% endblock %}

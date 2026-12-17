@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement - FitEvents{% endblock %}
+
+{% block body %}
+{% include '_navbar.html.twig' %}
+
+<div class="container py-5">
+    <h1 class="h3 mb-4">Paiement</h1>
+
+    {% for type in ['success', 'danger'] %}
+        {% for message in app.flashes(type) %}
+            <div class="alert alert-{{ type }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Récapitulatif</h2>
+                    <ul class="list-group list-group-flush">
+                        {% for item in items %}
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>{{ item.event.title }} × {{ item.qty }}</span>
+                                <strong>{{ item.subtotal }} TND</strong>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <p class="text-end fs-5 mt-3 mb-0">Total : <strong>{{ total }} TND</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Mode de paiement</h2>
+                    <p class="text-muted small">Paiement simulé : aucune somme n'est débitée.</p>
+                    <form method="post">
+                        <input type="hidden" name="_token" value="{{ csrf_token('checkout') }}">
+                        {% for label, value in methods %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="method" id="m-{{ value }}"
+                                       value="{{ value }}" {{ loop.first ? 'checked' : '' }}>
+                                <label class="form-check-label" for="m-{{ value }}">{{ label }}</label>
+                            </div>
+                        {% endfor %}
+                        
+                        <button class="btn btn-success btn-lg w-100 mt-3">Payer {{ total }} TND</button>
+                        <a href="{{ path('app_cart') }}" class="btn btn-link w-100 mt-2">Retour au panier</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include '_footer.html.twig' %}
+{% endblock %}
