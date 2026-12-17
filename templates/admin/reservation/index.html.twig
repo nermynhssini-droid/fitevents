@@ -1,0 +1,57 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Réservations{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Réservations</h1>
+    <a href="{{ path('admin_payment_index') }}" class="btn btn-outline-secondary">Voir les paiements</a>
+</div>
+
+<div class="mb-3 d-flex gap-2 flex-wrap">
+    <a href="{{ path('admin_reservation_index') }}" class="btn btn-sm {{ current ? 'btn-outline-dark' : 'btn-dark' }}">Toutes</a>
+    {% for s in statuses %}
+        <a href="{{ path('admin_reservation_index', {status: s.value}) }}"
+           class="btn btn-sm {{ current == s ? 'btn-dark' : 'btn-outline-dark' }}">{{ s.label }}</a>
+    {% endfor %}
+</div>
+
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+        <tr><th>#</th><th>Client</th><th>Événement</th><th>Places</th><th>Total</th><th>Statut</th><th>Date</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for r in reservations %}
+        <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.user.firstName }} {{ r.user.lastName }}<br><small class="text-muted">{{ r.user.email }}</small></td>
+            <td>{{ r.event.title }}</td>
+            <td>{{ r.nbPlaces }}</td>
+            <td>{{ r.total }} TND</td>
+            <td><span class="badge bg-{{ r.status.badge }}">{{ r.status.label }}</span></td>
+            <td>{{ r.createdAt|date('d/m/Y H:i') }}</td>
+            <td class="text-nowrap">
+                <form method="post" action="{{ path('admin_reservation_status', {id: r.id}) }}" class="d-inline-flex gap-1">
+                    <input type="hidden" name="_token" value="{{ csrf_token('rstatus' ~ r.id) }}">
+                    <select name="status" class="form-select form-select-sm">
+                        {% for s in statuses %}
+                            <option value="{{ s.value }}" {{ r.status == s ? 'selected' : '' }}>{{ s.label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-sm btn-warning">OK</button>
+                </form>
+                <form method="post" action="{{ path('admin_reservation_delete', {id: r.id}) }}" class="d-inline"
+                      onsubmit="return confirm('Supprimer cette réservation ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('rdelete' ~ r.id) }}">
+                    <button class="btn btn-sm btn-danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="8" class="text-center text-muted">Aucune réservation.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}
