@@ -62,6 +62,12 @@ private ?int $capacity = null;
 #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'event')]
 private Collection $reservations;
 
+#[ORM\ManyToOne(inversedBy: 'events')]
+private ?Category $category = null;
+
+#[ORM\ManyToOne(inversedBy: 'events')]
+private ?Location $location = null;
+
 public function __construct()
 {
     $this->reservations = new ArrayCollection();
@@ -227,6 +233,30 @@ public function getMainImage(): ?string
                 $reservation->setEvent(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getCategory(): ?Category
+    {
+        return $this->category;
+    }
+
+    public function setCategory(?Category $category): static
+    {
+        $this->category = $category;
+
+        return $this;
+    }
+
+    public function getLocation(): ?Location
+    {
+        return $this->location;
+    }
+
+    public function setLocation(?Location $location): static
+    {
+        $this->location = $location;
 
         return $this;
     }

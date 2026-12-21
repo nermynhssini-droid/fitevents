@@ -3,6 +3,9 @@
 namespace App\Form;
 
 use App\Entity\Event;
+use App\Entity\Category;
+use App\Entity\Location;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
@@ -31,6 +34,21 @@ class EventType extends AbstractType
             ->add('price', MoneyType::class, ['label' => 'Prix', 'currency' => 'TND'])
             ->add('nbPlaces', IntegerType::class, ['label' => 'Nombre de places'])
            ->add('capacity', IntegerType::class, ['label' => 'Capacité totale'])
+           ->add('category', EntityType::class, [
+    'class' => Category::class,
+    'choice_label' => 'name',
+    'label' => 'Catégorie',
+    'placeholder' => 'Choisir une catégorie',
+    'required' => false,
+])
+
+->add('location', EntityType::class, [
+    'class' => Location::class,
+    'choice_label' => 'name',
+    'label' => 'Lieu',
+    'placeholder' => 'Choisir un lieu',
+    'required' => false,
+])
 ->add('imageFiles', FileType::class, [
     'label' => 'Images (JPG, PNG, WEBP, 2 Mo max chacune)',
     'mapped' => false,
