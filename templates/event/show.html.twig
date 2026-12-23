@@ -48,6 +48,52 @@
 
             <h2 class="h4 mt-4">Description</h2>
             <p class="text-muted" style="white-space:pre-line">{{ event.description }}</p>
+
+            {% if event.coach and event.coach.bio %}
+                <h2 class="h4 mt-4">Votre coach</h2>
+                <p class="mb-1"><strong>{{ event.coach.fullName }}</strong> <span class="text-muted">— {{ event.coach.speciality }}</span></p>
+                <p class="text-muted" style="white-space:pre-line">{{ event.coach.bio }}</p>
+            {% endif %}
+
+            <h2 class="h4 mt-5" id="avis">Avis ({{ event.reviews|length }})</h2>
+
+            {% for type in ['success', 'danger'] %}
+                {% for message in app.flashes(type) %}
+                    <div class="alert alert-{{ type }}">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+
+            {% if reviewForm %}
+                <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+                    <h3 class="h6">Donnez votre avis</h3>
+                    {{ form_start(reviewForm) }}
+                        {{ form_widget(reviewForm) }}
+                        <button class="btn btn-primary btn-sm mt-2">Publier</button>
+                    {{ form_end(reviewForm) }}
+                </div></div>
+            {% endif %}
+
+            {% for review in event.reviews %}
+                <div class="border-bottom py-3">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            {% include '_stars.html.twig' with {rating: review.rating} %}
+                            <strong class="ms-2">{{ review.user.firstName }}</strong>
+                            <small class="text-muted ms-2">{{ review.createdAt|date('d/m/Y') }}</small>
+                        </div>
+                        {% if myReview and myReview.id == review.id %}
+                            <form method="post" action="{{ path('app_review_delete', {id: review.id}) }}"
+                                  onsubmit="return confirm('Supprimer votre avis ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('reviewdel' ~ review.id) }}">
+                                <button class="btn btn-sm btn-link text-danger p-0">Supprimer</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                    {% if review.comment %}<p class="mb-0 mt-1" style="white-space:pre-line">{{ review.comment }}</p>{% endif %}
+                </div>
+            {% else %}
+                <p class="text-muted">Pas encore d'avis.</p>
+            {% endfor %}
         </div>
 
         <div class="col-lg-5">
@@ -58,7 +104,16 @@
                         {{ event.price > 0 ? event.price ~ ' TND' : 'Gratuit' }}
                     </p>
 
+                    {% if event.averageRating is not null %}
+                        <p class="mb-3">{% include '_stars.html.twig' with {rating: event.averageRating|round} %}
+                            <strong>{{ event.averageRating }}</strong>/5
+                            <a href="#avis" class="small text-muted">({{ event.reviews|length }} avis)</a></p>
+                    {% endif %}
+
                     <ul class="list-unstyled mb-4">
+                        {% if event.coach %}
+                            <li class="mb-2">🏋️ <strong>Coach :</strong> {{ event.coach.fullName }} <span class="text-muted">— {{ event.coach.speciality }}</span></li>
+                        {% endif %}
                         <li class="mb-2">📅 <strong>Début :</strong> {{ event.startDate|date('d/m/Y à H:i') }}</li>
                         <li class="mb-2">🏁 <strong>Fin :</strong> {{ event.endDate|date('d/m/Y à H:i') }}</li>
                         <li class="mb-2">

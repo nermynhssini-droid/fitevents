@@ -68,9 +68,21 @@ private ?Category $category = null;
 #[ORM\ManyToOne(inversedBy: 'events')]
 private ?Location $location = null;
 
+#[ORM\ManyToOne(inversedBy: 'events')]
+#[ORM\JoinColumn(onDelete: 'SET NULL')]
+private ?Coach $coach = null;
+
+/**
+ * @var Collection<int, Review>
+ */
+#[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'event', orphanRemoval: true)]
+#[ORM\OrderBy(['createdAt' => 'DESC'])]
+private Collection $reviews;
+
 public function __construct()
 {
     $this->reservations = new ArrayCollection();
+    $this->reviews = new ArrayCollection();
 }
 
     
@@ -259,5 +271,35 @@ public function getMainImage(): ?string
         $this->location = $location;
 
         return $this;
+    }
+
+    public function getCoach(): ?Coach
+    {
+        return $this->coach;
+    }
+
+    public function setCoach(?Coach $coach): static
+    {
+        $this->coach = $coach;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Review>
+     */
+    public function getReviews(): Collection
+    {
+        return $this->reviews;
+    }
+
+    public function getAverageRating(): ?float
+    {
+        if ($this->reviews->isEmpty()) {
+            return null;
+        }
+        $sum = array_sum($this->reviews->map(fn (Review $r) => $r->getRating())->toArray());
+
+        return round($sum / $this->reviews->count(), 1);
     }
 }

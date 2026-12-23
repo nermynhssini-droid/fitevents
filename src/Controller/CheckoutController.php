@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Service\CartService;
+use App\Service\PromotionService;
 use App\Service\CheckoutService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,7 +17,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class CheckoutController extends AbstractController
 {
     #[Route('', name: 'app_checkout', methods: ['GET', 'POST'])]
-    public function index(Request $request, CartService $cart, CheckoutService $checkout): Response
+    public function index(Request $request, CartService $cart, CheckoutService $checkout, PromotionService $promotions): Response
     {
         $items = $cart->getItems();
         if (!$items) {
@@ -52,6 +53,7 @@ final class CheckoutController extends AbstractController
         return $this->render('checkout/index.html.twig', [
             'items' => $items,
             'total' => $cart->getTotal(),
+            'promo' => $promotions->summary($cart->getTotal()),
             'methods' => CheckoutService::METHODS,
         ]);
     }

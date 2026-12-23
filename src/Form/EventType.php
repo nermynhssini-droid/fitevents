@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\Event;
 use App\Entity\Category;
+use App\Entity\Coach;
 use App\Entity\Location;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
@@ -47,6 +48,13 @@ class EventType extends AbstractType
     'choice_label' => 'name',
     'label' => 'Lieu',
     'placeholder' => 'Choisir un lieu',
+    'required' => false,
+])
+->add('coach', EntityType::class, [
+    'class' => Coach::class,
+    'choice_label' => 'fullName',
+    'label' => 'Coach',
+    'placeholder' => 'Aucun coach',
     'required' => false,
 ])
 ->add('imageFiles', FileType::class, [
