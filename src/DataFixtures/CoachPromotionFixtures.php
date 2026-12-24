@@ -23,6 +23,8 @@ class CoachPromotionFixtures extends Fixture implements DependentFixtureInterfac
             'sara' => ['Sara', 'Ben Salah', 'Yoga & Pilates', 'Professeure de yoga certifiée, 10 ans d\'expérience.'],
             'karim' => ['Karim', 'Trabelsi', 'Course à pied & CrossFit', 'Ancien athlète national de demi-fond, coach de marathoniens.'],
             'nour' => ['Nour', 'Jaziri', 'Nutrition sportive', 'Nutritionniste diplômée, spécialiste de la performance.'],
+            'amine' => ['Amine', 'Gharbi', 'Préparation physique', 'Coach sportif spécialisé en renforcement et entraînement fonctionnel. Il adapte chaque séance au niveau et aux objectifs du groupe.'],
+            'ines' => ['Inès', 'Mansour', 'Mobilité & bien-être', 'Instructrice Pilates, elle privilégie une pratique progressive, attentive à la posture et accessible à tous.'],
         ];
         $objs = [];
         foreach ($coaches as $key => [$first, $last, $speciality, $bio]) {
@@ -33,7 +35,19 @@ class CoachPromotionFixtures extends Fixture implements DependentFixtureInterfac
         }
 
         // affectation par mots-clés du titre (les événements viennent d'EventFixtures)
-        $map = ['Yoga' => 'sara', 'Marathon' => 'karim', 'Bootcamp' => 'karim', 'CrossFit' => 'karim', 'Nutrition' => 'nour', 'Fitness' => 'sara'];
+        $map = [
+            'Yoga' => 'sara',
+            'Course solidaire' => 'karim',
+            'Pilates' => 'ines',
+            'Mobilité' => 'ines',
+            'Marathon' => 'karim',
+            'Course nature' => 'karim',
+            'Bootcamp' => 'amine',
+            'Circuit training' => 'amine',
+            'CrossFit' => 'karim',
+            'Nutrition' => 'nour',
+            'Fitness' => 'amine',
+        ];
         foreach ($manager->getRepository(Event::class)->findAll() as $event) {
             foreach ($map as $keyword => $key) {
                 if (str_contains($event->getTitle(), $keyword)) {

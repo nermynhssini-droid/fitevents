@@ -6,7 +6,7 @@
 {% include '_navbar.html.twig' %}
 
 <div class="container py-5">
-    <a href="{{ path('app_home') }}" class="btn btn-link px-0 mb-3">← Retour aux événements</a>
+    <a href="{{ path('app_home') }}" class="btn btn-outline-secondary mb-3">← Retour aux événements</a>
 
     <div class="row g-4">
         <div class="col-lg-7">
@@ -85,7 +85,7 @@
                             <form method="post" action="{{ path('app_review_delete', {id: review.id}) }}"
                                   onsubmit="return confirm('Supprimer votre avis ?');">
                                 <input type="hidden" name="_token" value="{{ csrf_token('reviewdel' ~ review.id) }}">
-                                <button class="btn btn-sm btn-link text-danger p-0">Supprimer</button>
+                                <button class="btn btn-sm btn-outline-danger">Supprimer mon avis</button>
                             </form>
                         {% endif %}
                     </div>

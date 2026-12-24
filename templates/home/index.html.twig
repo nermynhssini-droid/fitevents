@@ -4,21 +4,27 @@
 
 {% block stylesheets %}
 <style>
+    .home-hero {
+        background:
+            linear-gradient(110deg, rgba(10, 19, 35, .96), rgba(13, 110, 253, .72)),
+            url("{{ asset('uploads/events/bootcamp.jpg') }}") center 48% / cover;
+    }
+    .home-hero-inner { max-width: 760px; }
     .event-card {
         position: relative;
         overflow: hidden;
         border: 0;
-        border-radius: 14px;
-        transition: transform .3s ease, box-shadow .3s ease;
+        border-radius: 18px;
+        transition: transform .25s ease, box-shadow .25s ease;
     }
     .event-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 16px 32px rgba(0, 0, 0, .25) !important;
+        transform: translateY(-5px);
+        box-shadow: 0 16px 32px rgba(0, 0, 0, .14) !important;
     }
     .event-card .event-img {
-        height: 220px;
+        height: 230px;
         object-fit: cover;
-        transition: transform .5s ease;
+        transition: transform .4s ease;
     }
     .event-card:hover .event-img {
         transform: scale(1.08);
@@ -33,18 +39,20 @@
         right: 12px;
         z-index: 2;
     }
-    .event-card .event-more {
-        opacity: 0;
-        transform: translateY(8px);
-        transition: opacity .3s ease, transform .3s ease;
-    }
-    .event-card:hover .event-more {
-        opacity: 1;
-        transform: translateY(0);
-    }
     .event-placeholder {
-        height: 220px;
+        height: 230px;
         background: linear-gradient(135deg, #212529, #0d6efd);
+    }
+    .coach-avatar {
+        width: 58px;
+        height: 58px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #e8f0ff;
+        color: #0d6efd;
+        font-size: 1.15rem;
+        font-weight: 700;
     }
 </style>
 {% endblock %}
@@ -52,23 +60,31 @@
 {% block body %}
 {% include '_navbar.html.twig' %}
 
-<div class="bg-dark text-white text-center py-5">
-    <h1 class="display-5 fw-bold">Trouvez votre prochain défi fitness</h1>
-    <p class="lead mb-0">Marathons, yoga, bootcamps, ateliers nutrition...</p>
-</div>
+<section class="home-hero text-white py-5">
+    <div class="container py-lg-5">
+        <div class="home-hero-inner py-3">
+            <span class="badge rounded-pill text-bg-primary mb-3">Le sport se vit ensemble</span>
+            <h1 class="display-4 fw-bold">Trouvez votre prochain défi.</h1>
+            <p class="lead text-white-50 mb-4">Des événements sportifs, des coachs passionnés et de nouvelles façons de bouger, partout en Tunisie.</p>
+            <a href="#evenements" class="btn btn-primary btn-lg px-4">Découvrir les événements</a>
+        </div>
+    </div>
+</section>
 
 <div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4" id="evenements">
+        <div>
+            <p class="text-primary text-uppercase fw-semibold small mb-1">À vos agendas</p>
+            <h2 class="h2 fw-bold mb-0">Les prochains événements</h2>
+        </div>
+        <p class="text-muted mb-0">Choisissez une activité et réservez votre place.</p>
+    </div>
 
-    <h2 class="h4 mb-4">Prochains événements</h2>
-
-    {# Formulaire de filtrage #}
-    <form method="GET" action="{{ path('app_home') }}" class="row g-3 mb-5 p-4 bg-light rounded shadow-sm">
-
+    <form method="GET" action="{{ path('app_home') }}" class="row g-3 mb-5 p-4 bg-white rounded-4 shadow-sm border">
         <div class="col-md-5">
             <label for="category" class="form-label fw-bold">Catégorie</label>
             <select name="category" id="category" class="form-select">
                 <option value="">Toutes les catégories</option>
-
                 {% for category in categories %}
                     <option value="{{ category.id }}"
                         {% if selectedCategory == category.id ~ '' %}selected{% endif %}>
@@ -77,12 +93,10 @@
                 {% endfor %}
             </select>
         </div>
-
         <div class="col-md-5">
             <label for="city" class="form-label fw-bold">Ville</label>
             <select name="city" id="city" class="form-select">
                 <option value="">Toutes les villes</option>
-
                 {% for item in cities %}
                     <option value="{{ item.city }}"
                         {% if selectedCity == item.city %}selected{% endif %}>
@@ -91,26 +105,19 @@
                 {% endfor %}
             </select>
         </div>
-
         <div class="col-md-2 d-flex align-items-end gap-2">
-            <button type="submit" class="btn btn-primary w-100">
-                Filtrer
-            </button>
+            <button type="submit" class="btn btn-primary w-100">Filtrer</button>
         </div>
-
         <div class="col-12">
-            <a href="{{ path('app_home') }}" class="btn btn-outline-secondary btn-sm">
-                Réinitialiser les filtres
-            </a>
+            <a href="{{ path('app_home') }}" class="btn btn-outline-secondary btn-sm">Réinitialiser les filtres</a>
         </div>
-
     </form>
 
     <div class="row g-4">
         {% for event in events %}
             <div class="col-md-6 col-lg-4">
                 <a href="{{ path('app_event_show', {id: event.id}) }}" class="text-decoration-none text-dark">
-                    <div class="card event-card h-100 shadow-sm">
+                    <article class="card event-card h-100 shadow-sm">
                         <div class="event-img-wrap">
                             <span class="badge bg-primary fs-6 event-price">
                                 {{ event.price > 0 ? event.price ~ ' TND' : 'Gratuit' }}
@@ -121,19 +128,92 @@
                                 <div class="event-placeholder"></div>
                             {% endif %}
                         </div>
-                        <div class="card-body">
-                            <h5 class="card-title">{{ event.title }}</h5>
-                            <p class="text-muted small mb-0">📅 {{ event.startDate|date('d/m/Y H:i') }}</p>
+                        <div class="card-body p-4">
+                            {% if event.category %}
+                                <span class="badge text-bg-light text-primary mb-2">{{ event.category.name }}</span>
+                            {% endif %}
+                            <h3 class="h5 card-title fw-bold">{{ event.title }}</h3>
+                            <p class="text-muted small">{{ event.description|slice(0, 135) }}{% if event.description|length > 135 %}…{% endif %}</p>
+                            <p class="text-muted small mb-1">📅 {{ event.startDate|date('d/m/Y à H:i') }}</p>
+                            {% if event.location %}
+                                <p class="text-muted small mb-0">📍 {{ event.location.name }}, {{ event.location.city }}</p>
+                            {% endif %}
                         </div>
-                        <div class="card-footer bg-white border-0 pb-3">
-                            <span class="btn btn-outline-primary btn-sm event-more">Voir les détails →</span>
+                        <div class="card-footer bg-white border-0 px-4 pb-4 pt-0">
+                            <span class="text-primary fw-semibold">Découvrir l’événement →</span>
                         </div>
-                    </div>
+                    </article>
                 </a>
             </div>
         {% else %}
-            <p class="text-muted">Aucun événement à venir pour le moment.</p>
+            <div class="col-12"><p class="text-muted">Aucun événement à venir pour le moment.</p></div>
         {% endfor %}
     </div>
+
+    {% if pastEvents is not empty %}
+        <section class="mt-5 pt-5 border-top">
+            <p class="text-primary text-uppercase fw-semibold small mb-1">Ils ont déjà eu lieu</p>
+            <h2 class="h2 fw-bold mb-4">Les bons moments se partagent</h2>
+            <div class="row g-4">
+                {% for event in pastEvents %}
+                    <div class="col-md-6 col-lg-4">
+                        <a href="{{ path('app_event_show', {id: event.id}) }}" class="text-decoration-none text-dark">
+                            <article class="card event-card h-100 shadow-sm">
+                                <div class="event-img-wrap">
+                                    {% if event.mainImage %}
+                                        <img src="{{ asset('uploads/events/' ~ event.mainImage) }}" class="card-img-top event-img" alt="{{ event.title }}">
+                                    {% else %}
+                                        <div class="event-placeholder"></div>
+                                    {% endif %}
+                                </div>
+                                <div class="card-body p-4">
+                                    {% if event.category %}
+                                        <span class="badge text-bg-light text-primary mb-2">{{ event.category.name }}</span>
+                                    {% endif %}
+                                    <h3 class="h5 card-title fw-bold">{{ event.title }}</h3>
+                                    <p class="text-muted small mb-3">{{ event.description|slice(0, 120) }}{% if event.description|length > 120 %}…{% endif %}</p>
+                                    <p class="text-muted small mb-2">📅 {{ event.startDate|date('d/m/Y') }}</p>
+                                    {% if event.averageRating is not null %}
+                                        <div class="small">
+                                            {% include '_stars.html.twig' with {rating: event.averageRating|round} %}
+                                            <span class="text-muted ms-1">{{ event.averageRating }}/5 · {{ event.reviews|length }} avis</span>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted small">Pas encore d’avis</span>
+                                    {% endif %}
+                                </div>
+                                <div class="card-footer bg-white border-0 px-4 pb-4 pt-0">
+                                    <span class="text-primary fw-semibold">Voir les avis →</span>
+                                </div>
+                            </article>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if coaches is not empty %}
+        <section class="mt-5 pt-4">
+            <p class="text-primary text-uppercase fw-semibold small mb-1">L'équipe FitEvents</p>
+            <h2 class="h2 fw-bold mb-4">Des coachs pour vous accompagner</h2>
+            <div class="row g-3">
+                {% for coach in coaches %}
+                    <div class="col-md-6 col-lg-4">
+                        <article class="card h-100 border-0 shadow-sm rounded-4">
+                            <div class="card-body d-flex gap-3 p-4">
+                                <div class="coach-avatar" aria-hidden="true">{{ coach.firstName|slice(0, 1) }}{{ coach.lastName|slice(0, 1) }}</div>
+                                <div>
+                                    <h3 class="h6 fw-bold mb-1">{{ coach.fullName }}</h3>
+                                    <p class="small text-primary fw-semibold mb-2">{{ coach.speciality }}</p>
+                                    <p class="small text-muted mb-0">{{ coach.bio }}</p>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
 </div>
 {% endblock %}

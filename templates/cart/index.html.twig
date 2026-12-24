@@ -53,7 +53,7 @@
                 <form method="post" action="{{ path('app_cart_promo_remove') }}" class="d-flex align-items-center gap-2">
                     <input type="hidden" name="_token" value="{{ csrf_token('cart_promo') }}">
                     <span class="badge bg-success">{{ promo.promo.code }}</span>
-                    <button class="btn btn-sm btn-link text-danger">Retirer le code</button>
+                    <button class="btn btn-sm btn-outline-danger">Retirer le code</button>
                 </form>
             {% else %}
                 <form method="post" action="{{ path('app_cart_promo') }}" class="input-group">
