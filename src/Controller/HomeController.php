@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\CategoryRepository;
+use App\Repository\CoachRepository;
 use App\Repository\EventRepository;
 use App\Repository\LocationRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,7 +18,8 @@ final class HomeController extends AbstractController
         Request $request,
         EventRepository $repo,
         CategoryRepository $categoryRepository,
-        LocationRepository $locationRepository
+        LocationRepository $locationRepository,
+        CoachRepository $coachRepository
     ): Response {
 
         // Récupérer les filtres
@@ -45,7 +47,29 @@ final class HomeController extends AbstractController
         }
 
         $events = $qb
-            ->setMaxResults(6)
+            ->setMaxResults(9)
+            ->getQuery()
+            ->getResult();
+
+        $pastEventsQuery = $repo->createQueryBuilder('e')
+            ->leftJoin('e.category', 'pastCategory')
+            ->leftJoin('e.location', 'pastLocation')
+            ->where('e.endDate < :now')
+            ->setParameter('now', new \DateTimeImmutable())
+            ->orderBy('e.endDate', 'DESC');
+
+        if (is_string($categoryId) && ctype_digit($categoryId) && $categoryId !== '') {
+            $pastEventsQuery->andWhere('pastCategory.id = :category')
+                ->setParameter('category', (int) $categoryId);
+        }
+
+        if (is_string($city) && $city !== '') {
+            $pastEventsQuery->andWhere('pastLocation.city = :city')
+                ->setParameter('city', $city);
+        }
+
+        $pastEvents = $pastEventsQuery
+            ->setMaxResults(3)
             ->getQuery()
             ->getResult();
 
@@ -61,8 +85,10 @@ final class HomeController extends AbstractController
 
         return $this->render('home/index.html.twig', [
             'events' => $events,
+            'pastEvents' => $pastEvents,
             'categories' => $categories,
             'cities' => $cities,
+            'coaches' => $coachRepository->findBy([], ['firstName' => 'ASC']),
             'selectedCategory' => $categoryId,
             'selectedCity' => $city,
         ]);

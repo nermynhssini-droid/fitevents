@@ -20,6 +20,7 @@ class CheckoutService
     public function __construct(
         private EntityManagerInterface $em,
         private CartService $cart,
+        private PromotionService $promotions,
     ) {
     }
 
@@ -35,8 +36,18 @@ class CheckoutService
         }
 
         $reservations = [];
+        $promo = $this->promotions->getCurrent();
 
-        $this->em->wrapInTransaction(function () use ($items, $user, $method, &$reservations) {
+        $this->em->wrapInTransaction(function () use ($items, $user, $method, &$reservations, &$promo) {
+            if ($promo) {
+                // relecture verrouillée : évite de dépasser le nombre max d'utilisations
+                $this->em->refresh($promo, \Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE);
+                if ($reason = $promo->getInvalidReason()) {
+                    throw new \RuntimeException($reason);
+                }
+                $promo->incrementUsedCount();
+            }
+
             foreach ($items as $item) {
                 $event = $item['event'];
                 $qty = $item['qty'];
@@ -55,7 +66,7 @@ class CheckoutService
                     ));
                 }
 
-                $total = $event->getPrice() * $qty;
+                $total = $this->promotions->discountedAmount($event->getPrice() * $qty, $promo);
 
                 $reservation = new Reservation();
                 $reservation->setUser($user);
@@ -82,6 +93,7 @@ class CheckoutService
         });
 
         $this->cart->clear();
+        $this->promotions->clear();
 
         return $reservations;
     }

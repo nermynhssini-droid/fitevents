@@ -17,6 +17,10 @@ class AppFixtures extends Fixture
             'Technologie',
             'Culture',
             'Formation',
+            'Fitness',
+            'Bien-être',
+            'Course à pied',
+            'Nutrition',
         ];
 
         foreach ($categories as $name) {
@@ -45,6 +49,31 @@ class AppFixtures extends Fixture
                 'name' => 'Centre de Conférences',
                 'address' => 'Centre-ville',
                 'city' => 'Sousse',
+            ],
+            [
+                'name' => 'Plage de La Marsa',
+                'address' => 'Avenue Taieb Mhiri',
+                'city' => 'La Marsa',
+            ],
+            [
+                'name' => 'Esplanade de Sidi Bou Saïd',
+                'address' => 'Place 7 Novembre',
+                'city' => 'Sidi Bou Saïd',
+            ],
+            [
+                'name' => 'Parc du Belvédère',
+                'address' => 'Avenue Taieb Mehiri',
+                'city' => 'Tunis',
+            ],
+            [
+                'name' => 'Complexe sportif El Menzah',
+                'address' => 'Cité Olympique',
+                'city' => 'Tunis',
+            ],
+            [
+                'name' => 'Corniche de Hammamet',
+                'address' => 'Avenue de la République',
+                'city' => 'Hammamet',
             ],
         ];
 

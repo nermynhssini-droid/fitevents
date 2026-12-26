@@ -2,11 +2,60 @@
 
 {% block title %}Mes réservations - FitEvents{% endblock %}
 
+{% block stylesheets %}
+<style>
+    .reservation-card {
+        overflow: hidden;
+        border: 0;
+        border-radius: 18px;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .reservation-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, .1) !important;
+    }
+    .reservation-image {
+        width: 100%;
+        height: 100%;
+        min-height: 170px;
+        object-fit: cover;
+    }
+    .reservation-placeholder {
+        min-height: 170px;
+        height: 100%;
+        background: linear-gradient(135deg, #172b4d, #0d6efd);
+    }
+    .reservation-event-link {
+        color: #212529;
+        text-decoration: none;
+    }
+    .reservation-event-link:hover {
+        color: #0d6efd;
+    }
+    .reservation-detail-label {
+        color: #6c757d;
+        font-size: .75rem;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+    @media (max-width: 575.98px) {
+        .reservation-image { height: 190px; }
+    }
+</style>
+{% endblock %}
+
 {% block body %}
 {% include '_navbar.html.twig' %}
 
 <div class="container py-5">
-    <h1 class="h3 mb-4">Mes réservations</h1>
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
+        <div>
+            <p class="text-primary text-uppercase fw-semibold small mb-1">Votre espace</p>
+            <h1 class="h2 fw-bold mb-1">Mes réservations</h1>
+            <p class="text-muted mb-0">Retrouvez les événements auxquels vous participez.</p>
+        </div>
+        <a href="{{ path('app_home') }}" class="btn btn-outline-primary">Découvrir les événements</a>
+    </div>
 
     {% for type in ['success', 'danger'] %}
         {% for message in app.flashes(type) %}
@@ -15,37 +64,71 @@
     {% endfor %}
 
     {% if reservations|length > 0 %}
-        <div class="table-responsive">
-        <table class="table align-middle bg-white shadow-sm">
-            <thead>
-                <tr><th>Événement</th><th>Date</th><th>Places</th><th>Total</th><th>Statut</th><th>Réservé le</th><th></th></tr>
-            </thead>
-            <tbody>
+        <div class="vstack gap-3">
             {% for r in reservations %}
-                <tr>
-                    <td><a href="{{ path('app_event_show', {id: r.event.id}) }}">{{ r.event.title }}</a></td>
-                    <td>{{ r.event.startDate|date('d/m/Y H:i') }}</td>
-                    <td>{{ r.nbPlaces }}</td>
-                    <td>{{ r.total > 0 ? r.total ~ ' TND' : 'Gratuit' }}</td>
-                    <td><span class="badge bg-{{ r.status.badge }}">{{ r.status.label }}</span></td>
-                    <td>{{ r.createdAt|date('d/m/Y') }}</td>
-                    <td>
-                        {% if r.status.value == 'confirmed' and r.event.startDate > date() %}
-                            <form method="post" action="{{ path('app_reservation_cancel', {id: r.id}) }}"
-                                  onsubmit="return confirm('Annuler cette réservation ?');">
-                                <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ r.id) }}">
-                                <button class="btn btn-sm btn-outline-danger">Annuler</button>
-                            </form>
-                        {% endif %}
-                    </td>
-                </tr>
+                <article class="card reservation-card shadow-sm">
+                    <div class="row g-0">
+                        <div class="col-12 col-sm-4 col-lg-3">
+                            {% if r.event.mainImage %}
+                                <img src="{{ asset('uploads/events/' ~ r.event.mainImage) }}"
+                                     class="reservation-image" alt="{{ r.event.title }}">
+                            {% else %}
+                                <div class="reservation-placeholder"></div>
+                            {% endif %}
+                        </div>
+                        <div class="col">
+                            <div class="card-body p-4">
+                                {% if r.event.category %}
+                                    <span class="badge text-bg-light text-primary mb-2">{{ r.event.category.name }}</span>
+                                {% endif %}
+                                <h2 class="h5 fw-bold mb-2">
+                                    <a class="reservation-event-link" href="{{ path('app_event_show', {id: r.event.id}) }}">
+                                        {{ r.event.title }}
+                                    </a>
+                                </h2>
+                                <p class="text-muted mb-3">
+                                    📅 {{ r.event.startDate|date('d/m/Y à H:i') }}
+                                    {% if r.event.location %} <span class="mx-1">·</span> 📍 {{ r.event.location.city }}{% endif %}
+                                </p>
+
+                                <div class="d-flex flex-wrap align-items-center gap-3 gap-lg-4">
+                                    <div>
+                                        <span class="reservation-detail-label d-block">Places</span>
+                                        <strong>{{ r.nbPlaces }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="reservation-detail-label d-block">Total</span>
+                                        <strong class="text-nowrap">{{ r.total > 0 ? r.total ~ ' TND' : 'Gratuit' }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="reservation-detail-label d-block">Réservé le</span>
+                                        <strong>{{ r.createdAt|date('d/m/Y') }}</strong>
+                                    </div>
+                                    <span class="badge rounded-pill bg-{{ r.status.badge }} px-3 py-2">{{ r.status.label }}</span>
+
+                                    {% if r.status.value == 'confirmed' and r.event.startDate > date() %}
+                                        <form method="post" action="{{ path('app_reservation_cancel', {id: r.id}) }}"
+                                              class="ms-lg-auto"
+                                              onsubmit="return confirm('Annuler cette réservation ?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ r.id) }}">
+                                            <button class="btn btn-sm btn-outline-danger">Annuler</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
             {% endfor %}
-            </tbody>
-        </table>
         </div>
     {% else %}
-        <p class="text-muted">Vous n'avez pas encore de réservation.</p>
-        <a href="{{ path('app_home') }}" class="btn btn-primary">Voir les événements</a>
+        <div class="card border-0 shadow-sm rounded-4 text-center">
+            <div class="card-body py-5">
+                <h2 class="h5 fw-bold">Pas encore de réservation</h2>
+                <p class="text-muted">Vos prochaines activités apparaîtront ici.</p>
+                <a href="{{ path('app_home') }}" class="btn btn-primary">Voir les événements</a>
+            </div>
+        </div>
     {% endif %}
 </div>
 
